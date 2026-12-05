@@ -28,7 +28,7 @@ floor of the labels it was measured against — and most of them don't.
 git clone https://github.com/aidless/arx && cd arx
 python3 -m pip install -r requirements.lock && python3 -m pip install -e . --no-deps
 python3 examples/01_quick_run.py     # no API key, no network, no model
-python3 -m pytest tests -q           # 374 passed (pinned dev+provenance lock)
+python3 -m pytest tests              # 374 passed (addopts already sets -q)
 
 # or one command: install + tests + demo + both measurements
 make repro
@@ -261,7 +261,7 @@ arx/
 │   ├── literature/         #   literature + Zotero integration (live services untested)
 │   ├── oracles/            #   judge oracles
 │   └── rl/                 #   Goodhart demonstration (bandit with judge noise)
-├── tests/                  # pytest suite (373 tests)
+├── tests/                  # pytest suite (374 tests)
 ├── examples/               # 6 offline, runnable examples
 ├── demo/                   # static audit-gallery demo + server
 ├── docs/                   # architecture / evaluation-gate / sequential-gate / ledger
@@ -278,14 +278,14 @@ arx/
 | [docs/ledger.md](docs/ledger.md) | what the hash chain proves, and what it does not |
 
 ```bash
-python3 -m pytest tests/          # 373 passed (verify: the count is the test runner's own output)
+python3 -m pytest tests/          # 374 passed (the summary line is the runner's own output)
 ruff check src tests examples     # clean
 ```
 
 ## Status
 
-The statistical core and the loop are complete and tested (373 tests: 370
-passing, 3 skipped; ruff clean; Python 3.12). The literature and Zotero integrations are implemented but
+The statistical core and the loop are complete and tested (374 tests
+passing, 0 skipped here; ruff clean; Python 3.12). The literature and Zotero integrations are implemented but
 have not been exercised against live services — `arx doctor` reports what your
 install can actually do. The RL/Goodhart demonstration (`arx.rl.goodhart_env`) is a bandit with
 judge noise, not a research result.

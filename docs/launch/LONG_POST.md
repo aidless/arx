@@ -78,8 +78,8 @@ Six examples run offline in seconds. The demo at
 `https://aidless.github.io/arx/` shows eight synthetic audit cases with the
 reason each refusal fired, plus a real ChaosNLI human-vs-LLM-floor case.
 
-Status: the statistical core and loop are complete and tested (373 tests: 370
-passing, 3 skipped; ruff clean; Python 3.12). Literature and Zotero
+Status: the statistical core and loop are complete and tested (374 tests
+passing; ruff clean; Python 3.12). Literature and Zotero
 integrations are implemented but not exercised against live services — `arx
 doctor` reports what the install can actually do.
 
@@ -89,7 +89,7 @@ Apache-2.0. I would rather be told where the gate is wrong than get a star.
 
 1. `python3 examples/01_quick_run.py` and `examples/02_...` exit 0 offline.
 2. Fresh venv: install from a checkout (or wheel) and run `arx --help`.
-3. `python3 -m pytest` reports 370 passed / 3 skipped.
+3. `python3 -m pytest` reports 374 passed / 0 skipped.
 4. `https://aidless.github.io/arx/` returns 200.
 5. Decide whether to publish `arx-researcher` on PyPI first; if not, keep the
    install instructions clone-based (do not imply a PyPI package exists).
