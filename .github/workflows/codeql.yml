@@ -13,6 +13,7 @@ permissions:
 
 jobs:
   analyze:
+    timeout-minutes: 30
     name: Analyze (${{ matrix.language }})
     runs-on: ubuntu-latest
     permissions:
@@ -31,8 +32,8 @@ jobs:
         with:
           languages: ${{ matrix.language }}
       - name: Autobuild
-        uses: github/codeql-action/autobuild@9418214df1f2c4b8128c770156c409013b07d6b9
+        uses: github/codeql-action/autobuild@915412ff23e8b7659517e607487dbeae018f2934
       - name: Perform CodeQL Analysis
-        uses: github/codeql-action/analyze@9418214df1f2c4b8128c770156c409013b07d6b9
+        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934
         with:
           category: "/language:${{ matrix.language }}"

@@ -18,6 +18,7 @@ import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
+from datetime import date
 
 ARXIV_API = "http://export.arxiv.org/api/query"
 S2_API = "https://api.semanticscholar.org/graph/v1/paper/search"
@@ -29,6 +30,10 @@ class Paper:
     title: str
     authors: list[str] = field(default_factory=list)
     year: int | None = None
+    published_at: str = (
+        ""  # ISO 8601, source's first-publication timestamp, e.g. 2026-12-10T18:59:30Z
+    )
+    checked_at: str = ""  # ISO 8601 date, when metadata was last checked against the primary source
     abstract: str = ""
     url: str = ""
     doi: str | None = None
@@ -42,10 +47,27 @@ class Paper:
             "title": self.title,
             "authors": list(self.authors),
             "year": self.year,
+            "published_at": self.published_at,
+            "checked_at": self.checked_at,
             "url": self.url,
             "doi": self.doi,
             "source": self.source,
         }
+
+    def recency_ok(self, max_age_days: int = 180, *, today: date | None = None) -> bool:
+        """Whether this paper's metadata is fresh enough to cite for volatile facts.
+
+        Empty ``checked_at`` means "never checked", which is not the same as
+        "old" and is not the same as "fresh": callers must handle it explicitly,
+        so it returns False rather than guessing.
+        """
+        if not self.checked_at:
+            return False
+        try:
+            checked = date.fromisoformat(self.checked_at[:10])
+        except ValueError:
+            return False
+        return ((today or date.today()) - checked).days <= max_age_days
 
 
 @dataclass
@@ -104,8 +126,10 @@ def search_arxiv(query: str, max_results: int = 20, *, timeout: float = 20.0) ->
                 title=re.sub(r"\s+", " ", title),
                 authors=[a for a in authors if a],
                 year=year,
+                published_at=published.strip(),
                 abstract=re.sub(
-                    r"\s+", " ",
+                    r"\s+",
+                    " ",
                     (entry.findtext("a:summary", default="", namespaces=_ATOM) or "").strip(),
                 ),
                 url=(entry.findtext("a:id", default="", namespaces=_ATOM) or "").strip(),
@@ -115,9 +139,7 @@ def search_arxiv(query: str, max_results: int = 20, *, timeout: float = 20.0) ->
     return out
 
 
-def search_semantic_scholar(
-    query: str, limit: int = 20, *, timeout: float = 20.0
-) -> list[Paper]:
+def search_semantic_scholar(query: str, limit: int = 20, *, timeout: float = 20.0) -> list[Paper]:
     raw = _get(
         S2_API,
         {
@@ -172,8 +194,14 @@ def search_all(
             else:
                 outcome.sources_failed[name] = "unknown source"
                 continue
-        except (urllib.error.URLError, TimeoutError, OSError, ET.ParseError,
-                json.JSONDecodeError, ValueError) as exc:
+        except (
+            urllib.error.URLError,
+            TimeoutError,
+            OSError,
+            ET.ParseError,
+            json.JSONDecodeError,
+            ValueError,
+        ) as exc:
             outcome.sources_failed[name] = f"{type(exc).__name__}: {exc}"
             continue
         outcome.sources_ok.append(name)
@@ -194,10 +222,25 @@ class LocalCorpus:
     def __init__(self, papers: list[Paper] | None = None):
         self.papers = list(papers or [])
 
-    def add(self, *, title: str, authors: list[str] | None = None, year: int | None = None,
-            abstract: str = "", url: str = "", doi: str | None = None) -> Paper:
-        paper = Paper(title=title, authors=authors or [], year=year, abstract=abstract,
-                      url=url, doi=doi, source="local")
+    def add(
+        self,
+        *,
+        title: str,
+        authors: list[str] | None = None,
+        year: int | None = None,
+        abstract: str = "",
+        url: str = "",
+        doi: str | None = None,
+    ) -> Paper:
+        paper = Paper(
+            title=title,
+            authors=authors or [],
+            year=year,
+            abstract=abstract,
+            url=url,
+            doi=doi,
+            source="local",
+        )
         self.papers.append(paper)
         return paper
 
